@@ -29,6 +29,14 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
     }
 }
 
+Color sky_color(const Ray& ray) {
+    constexpr Color sky_blue{0.5, 0.7, 1.0};
+    constexpr Color white{1.0, 1.0, 1.0};
+
+    float a = 0.5 * (unit(ray.direction).y + 1.0);
+    return (1.0f - a) * white + a * sky_blue;
+}
+
 int main() {
     // Image
     float aspect_ratio = 16.0 / 9.0;
@@ -64,8 +72,7 @@ int main() {
             Vec3f pixel_center = pixel_upper_left + pixel_delta_u * i + pixel_delta_v * j;
             Ray ray{camera_center, pixel_center - camera_center};
 
-            Color pixel_color{0, 0, 0};
-            image[j * image_width + i] = pixel_color;
+            image[j * image_width + i] = sky_color(ray);
         }
     }
 
