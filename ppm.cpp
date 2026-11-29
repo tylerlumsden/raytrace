@@ -7,6 +7,7 @@
 #include <iterator>
 
 #include "types.hpp"
+#include "sphere.hpp"
 
 void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::filesystem::path path = "default.ppm") {
     constexpr int color_max = 255;
@@ -29,12 +30,25 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
     }
 }
 
+
 Color sky_color(const Ray& ray) {
     constexpr Color sky_blue{0.5, 0.7, 1.0};
     constexpr Color white{1.0, 1.0, 1.0};
 
     float a = 0.5 * (unit(ray.direction).y + 1.0);
     return (1.0f - a) * white + a * sky_blue;
+}
+
+Color ray_color(const Ray& ray) {
+    Vec3f circle_center{0, 0, 1.0f};
+    float circle_radius = 0.5f;
+    auto intersects = Sphere{circle_center, circle_radius}.intersects(ray);
+    if(intersects) {
+        intersects->normal.z = -intersects->normal.z;
+        return 0.5f * (intersects->normal + Vec3f{1.0, 1.0, 1.0});
+    }
+
+    return sky_color(ray);
 }
 
 int main() {
@@ -72,7 +86,7 @@ int main() {
             Vec3f pixel_center = pixel_upper_left + pixel_delta_u * i + pixel_delta_v * j;
             Ray ray{camera_center, pixel_center - camera_center};
 
-            image[j * image_width + i] = sky_color(ray);
+            image[j * image_width + i] = ray_color(ray);
         }
     }
 
