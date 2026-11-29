@@ -8,6 +8,7 @@
 
 #include "types.hpp"
 #include "geometry.hpp"
+#include "camera.hpp"
 
 void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::filesystem::path path = "default.ppm") {
     constexpr int color_max = 255;
@@ -30,68 +31,20 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
     }
 }
 
-Color sky_color(const Ray& ray) {
-    constexpr Color sky_blue{0.5, 0.7, 1.0};
-    constexpr Color white{1.0, 1.0, 1.0};
-
-    float a = 0.5 * (unit(ray.direction).y + 1.0);
-    return (1.0f - a) * white + a * sky_blue;
-}
-
-Color ray_color(const Ray& ray) {
-    std::vector<Sphere> objects = {
-        Sphere{{0, 0, 1.0f}, 0.5f},
-        Sphere{{0, -100.5f, 1.0f}, 100}
-    };
-    auto hit = intersects(ray, objects);
-    if(hit) {
-        hit->normal.z = -hit->normal.z;
-        return 0.5f * (hit->normal + Vec3f{1.0, 1.0, 1.0});
-    }
-
-    return sky_color(ray);
-}
 
 int main() {
-    // Image
-    float aspect_ratio = 16.0 / 9.0;
-    int image_width = 400;
-    int image_height = std::max(1.0f, std::round(image_width / aspect_ratio));
 
-    // Camera
-    float focal_length = 1.0;
-    float viewport_height = 2.0;
-    float viewport_width = viewport_height * (static_cast<float>(image_width) / image_height);
-    Vec3f camera_center{0, 0, 0};
-
-    // Calculate vectors composing viewport plane
-    Vec3f viewport_u{viewport_width, 0, 0};
-    Vec3f viewport_v{0, -viewport_height, 0};
-
-    // Calculate pixel-size viewport vectors
-    Vec3f pixel_delta_u = viewport_u / image_width;
-    Vec3f pixel_delta_v = viewport_v / image_height;
-
-    // Calculate the location of the top-left pixel
-
-    // Note: I make the focal vector positive here for no reason other than 
-    // I feel like having the camera face the positive z axis.
-    Vec3f viewport_upper_left = (camera_center + Vec3f{0, 0, focal_length}) + (-viewport_u / 2) + (-viewport_v / 2);
-    Vec3f pixel_upper_left = viewport_upper_left + (pixel_delta_u + pixel_delta_v) / 2; 
+    // Initialize camera and world
+    const Camera camera = create_camera(Vec3f(0, 0, 0), 1.0, 16.0 / 9.0, 400);
+    std::vector<Sphere> objects;
+    objects.push_back(Sphere{{0, 0, 1}, 0.5});
+    objects.push_back(Sphere{{0, -100.5, 1}, 100});
 
     // Build Image
     std::println("Building image");
-    Image image(image_height * image_width);
-    for(int j = 0; j < image_height; ++j) {
-        for(int i = 0; i < image_width; ++i) {
-            Vec3f pixel_center = pixel_upper_left + pixel_delta_u * i + pixel_delta_v * j;
-            Ray ray{camera_center, pixel_center - camera_center};
-
-            image[j * image_width + i] = ray_color(ray);
-        }
-    }
+    Image image = camera.render(objects);
 
     // Write image
-    std::println("Writing image to file");
-    write_as_ppm(image, image_width, image_height);
+    std::println("Writing image to file with dimensions {}x{}", camera.image_width, camera.image_height);
+    write_as_ppm(image, camera.image_width, camera.image_height);
 }
