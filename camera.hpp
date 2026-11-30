@@ -15,6 +15,10 @@ float random_float(float min, float max) {
     return distribution(generator);
 }
 
+Vec3f random_vector(float min, float max) {
+    return Vec3f{random_float(min, max), random_float(min, max), random_float(min, max)};
+}
+
 Color sky_color(const Ray& ray) {
     constexpr Color sky_blue{0.5, 0.7, 1.0};
     constexpr Color white{1.0, 1.0, 1.0};
@@ -24,10 +28,16 @@ Color sky_color(const Ray& ray) {
 }
 
 Color ray_color(const Ray& ray, const std::vector<Sphere>& objects) {
+    constexpr int reflect_depth = 10;
     auto hit = intersects(ray, objects);
     if(hit) {
-        hit->normal.z = -hit->normal.z;
-        return 0.5f * (hit->normal + Vec3f{1.0, 1.0, 1.0});
+        Vec3f bounce_direction = random_vector(-1.0, 1.0);
+        if(dot(hit->normal, bounce_direction) < 0) {
+            bounce_direction = -bounce_direction;
+        }
+
+        return 0.5f * ray_color(Ray{hit->point, bounce_direction}, objects);
+        //return 0.5f * (hit->normal + Vec3f{1.0, 1.0, 1.0});
     }
 
     return sky_color(ray);
