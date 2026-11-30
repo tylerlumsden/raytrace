@@ -1,8 +1,6 @@
 #include <print>
 #include <filesystem>
 #include <fstream>
-#include <cmath>
-#include <algorithm>
 #include <format>
 #include <iterator>
 
@@ -31,7 +29,6 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
     }
 }
 
-
 int main() {
 
     // Initialize camera and world
@@ -42,7 +39,7 @@ int main() {
 
     // Build Image
     std::println("Building image");
-    Image image = camera.render(objects);
+    Image image = camera.render(objects, 100);
 
     // Write image
     std::println("Writing image to file with dimensions {}x{}", camera.image_width, camera.image_height);

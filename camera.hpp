@@ -3,7 +3,18 @@
 #include "geometry.hpp"
 #include "types.hpp"
 
+#include <random>
+
 namespace {
+float random_float(float min, float max) {
+    static std::random_device dev;
+    static std::mt19937 generator(dev());
+
+    std::uniform_real_distribution<float> distribution(min, max);
+
+    return distribution(generator);
+}
+
 Color sky_color(const Ray& ray) {
     constexpr Color sky_blue{0.5, 0.7, 1.0};
     constexpr Color white{1.0, 1.0, 1.0};
@@ -32,15 +43,27 @@ struct Camera {
     int image_width;
     float focal_length;
 
-
-    Image render(const std::vector<Sphere>& objects) const {
+    Image render(const std::vector<Sphere>& objects, int num_samples = 1) const {
         Image image(image_width * image_height);
         for(int j = 0; j < image_height; ++j) {
             for(int i = 0; i < image_width; ++i) {
+                // We always take one sample from the center
                 Vec3f pixel_center = pixel_upper_left + pixel_delta_u * i + pixel_delta_v * j;
                 Ray ray{this->center, pixel_center - this->center};
+                Color pixel_color = ray_color(ray, objects);
+                
+                // We take num_samples - 1 many samples from a random offset to the center of the pixel
+                for(int sample = 1; sample < num_samples; ++sample) {
+                    Vec3f offset_u = (pixel_delta_u / 2) * random_float(-1.0f, 1.0f);
+                    Vec3f offset_v = (pixel_delta_v / 2) * random_float(-1.0f, 1.0f);
 
-                image[j * image_width + i] = ray_color(ray, objects);
+                    Vec3f pixel_sample = pixel_center + offset_u + offset_v;
+                    pixel_color = pixel_color + ray_color(Ray{this->center, pixel_sample - this->center}, objects);
+                }
+
+                pixel_color = pixel_color / num_samples;
+
+                image[j * image_width + i] = pixel_color;
             }
         }
         return image;
