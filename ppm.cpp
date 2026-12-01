@@ -31,7 +31,7 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
 
 int main() {
     // Initialize camera and world
-    const Camera camera = create_camera(Vec3f(0, 0, 0), 1.0, 16.0 / 9.0, 400);
+    const Camera camera = create_camera(Vec3f(0, 0, 0), 1.0, 16.0 / 9.0, 1920);
     std::vector<Sphere> objects;
     objects.push_back(Sphere{{0, 0, 1}, 0.5});
     objects.push_back(Sphere{{0, -100.5, 1}, 100});

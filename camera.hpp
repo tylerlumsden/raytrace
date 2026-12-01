@@ -28,20 +28,29 @@ Color sky_color(const Ray& ray) {
 }
 
 Color ray_color(const Ray& ray, const std::vector<Sphere>& objects, int depth = 0) {
-    constexpr int reflect_depth = 10;
+    constexpr int reflect_depth = 5;
     if(depth >= reflect_depth) {
         return Color{0, 0, 0};
     }
 
     auto hit = intersects(ray, objects);
     if(hit) {
-        Vec3f bounce_direction = random_vector(-1.0, 1.0);
-        if(dot(hit->normal, bounce_direction) < 0) {
-            bounce_direction = -bounce_direction;
-        }
+        constexpr int sample_count = 1;
+        Color average_color{0, 0, 0};
+        for(int i = 0; i < sample_count; ++i) {
+            Vec3f bounce_direction = random_vector(-1.0, 1.0);
+            // We need the bounce direction to be a point on the unit sphere
+            // Otherwise the direction might get weighted to the corners so the probability isnt uniform
+            while(magnitude(bounce_direction) > 1.0f) {
+                bounce_direction = random_vector(-1.0, 1.0);
+            }
+            bounce_direction = (hit->normal + unit(bounce_direction));
 
-        return 0.5f * ray_color(Ray{hit->point, bounce_direction}, objects, depth + 1);
-        //return 0.5f * (hit->normal + Vec3f{1.0, 1.0, 1.0});
+            average_color = average_color + 0.5f * ray_color(Ray{hit->point, bounce_direction}, objects, depth + 1);
+            // Rendering with colors as the normals:
+            //return 0.5f * (hit->normal + Vec3f{1.0, 1.0, 1.0});
+        }
+        return average_color / sample_count;
     }
 
     return sky_color(ray);
