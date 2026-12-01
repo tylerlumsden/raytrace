@@ -8,6 +8,18 @@
 #include "geometry.hpp"
 #include "camera.hpp"
 
+float linear_to_gamma(float num) {
+    return num / std::sqrt(num);
+}
+
+Color gamma_corrected(Color linear_color) {
+    return Color{
+        linear_to_gamma(linear_color.x),
+        linear_to_gamma(linear_color.y),
+        linear_to_gamma(linear_color.z)
+    };
+}
+
 void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::filesystem::path path = "default.ppm") {
     constexpr int color_max = 255;
 
@@ -21,9 +33,10 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
     for(int y = 0; y < dimension_y; ++y) {
         for(int x = 0; x < dimension_x; ++x) {
             size_t index = y * dimension_x + x;
-            std::format_to(outfile, "{} ", static_cast<int>(image[index].x * color_max));
-            std::format_to(outfile, "{} ", static_cast<int>(image[index].y * color_max));
-            std::format_to(outfile, "{}\n", static_cast<int>(image[index].z * color_max));
+            Color pixel = gamma_corrected(image[index]) * color_max;
+            std::format_to(outfile, "{} ", static_cast<int>(pixel.x));
+            std::format_to(outfile, "{} ", static_cast<int>(pixel.y));
+            std::format_to(outfile, "{}\n", static_cast<int>(pixel.z));
         }
         std::format_to(outfile, "\n");
     }
@@ -31,7 +44,7 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
 
 int main() {
     // Initialize camera and world
-    const Camera camera = create_camera(Vec3f(0, 0, 0), 1.0, 16.0 / 9.0, 1920);
+    const Camera camera = create_camera(Vec3f(0, 0, 0), 1.0, 16.0 / 9.0, 400);
     std::vector<Sphere> objects;
     objects.push_back(Sphere{{0, 0, 1}, 0.5});
     objects.push_back(Sphere{{0, -100.5, 1}, 100});
