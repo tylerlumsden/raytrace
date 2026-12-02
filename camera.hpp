@@ -1,24 +1,15 @@
 #pragma once
 
-#include "geometry.hpp"
+#include "shape.hpp"
+#include "material.hpp"
 #include "types.hpp"
 
-#include <random>
+struct World {
+    std::vector<Shape> shapes;
+    std::vector<Material> materials;
+};
 
 namespace {
-float random_float(float min, float max) {
-    static std::random_device dev;
-    static std::mt19937 generator(dev());
-
-    std::uniform_real_distribution<float> distribution(min, max);
-
-    return distribution(generator);
-}
-
-Vec3f random_vector(float min, float max) {
-    return Vec3f{random_float(min, max), random_float(min, max), random_float(min, max)};
-}
-
 Color sky_color(const Ray& ray) {
     constexpr Color sky_blue{0.5, 0.7, 1.0};
     constexpr Color white{1.0, 1.0, 1.0};
@@ -27,30 +18,16 @@ Color sky_color(const Ray& ray) {
     return (1.0f - a) * white + a * sky_blue;
 }
 
-Color ray_color(const Ray& ray, const std::vector<Sphere>& objects, int depth = 0) {
+Color ray_color(const Ray& ray, const World& world, int depth = 0) {
     constexpr int reflect_depth = 5;
     if(depth >= reflect_depth) {
         return Color{0, 0, 0};
     }
 
-    auto hit = intersects(ray, objects);
+    auto hit = intersects(ray, world.shapes);
     if(hit) {
-        constexpr int sample_count = 1;
-        Color average_color{0, 0, 0};
-        for(int i = 0; i < sample_count; ++i) {
-            Vec3f bounce_direction = random_vector(-1.0, 1.0);
-            // We need the bounce direction to be a point on the unit sphere
-            // Otherwise the direction might get weighted to the corners so the probability isnt uniform
-            while(magnitude(bounce_direction) > 1.0f) {
-                bounce_direction = random_vector(-1.0, 1.0);
-            }
-            bounce_direction = (hit->normal + unit(bounce_direction));
-
-            average_color = average_color + 0.5f * ray_color(Ray{hit->point, bounce_direction}, objects, depth + 1);
-            // Rendering with colors as the normals:
-            //return 0.5f * (hit->normal + Vec3f{1.0, 1.0, 1.0});
-        }
-        return average_color / sample_count;
+        Scatter scatter = world.materials[hit->world_id].scatter(ray, hit.value());
+        return scatter.attenuation * ray_color(scatter.ray, world, depth + 1);
     }
 
     return sky_color(ray);
@@ -66,14 +43,14 @@ struct Camera {
     int image_width;
     float focal_length;
 
-    Image render(const std::vector<Sphere>& objects, int num_samples = 1) const {
+    Image render(const World& world, int num_samples = 1) const {
         Image image(image_width * image_height);
         for(int j = 0; j < image_height; ++j) {
             for(int i = 0; i < image_width; ++i) {
                 // We always take one sample from the center
                 Vec3f pixel_center = pixel_upper_left + pixel_delta_u * i + pixel_delta_v * j;
                 Ray ray{this->center, pixel_center - this->center};
-                Color pixel_color = ray_color(ray, objects);
+                Color pixel_color = ray_color(ray, world);
                 
                 // We take num_samples - 1 many samples from a random offset to the center of the pixel
                 for(int sample = 1; sample < num_samples; ++sample) {
@@ -81,7 +58,7 @@ struct Camera {
                     Vec3f offset_v = (pixel_delta_v / 2) * random_float(-1.0f, 1.0f);
 
                     Vec3f pixel_sample = pixel_center + offset_u + offset_v;
-                    pixel_color = pixel_color + ray_color(Ray{this->center, pixel_sample - this->center}, objects);
+                    pixel_color = pixel_color + ray_color(Ray{this->center, pixel_sample - this->center}, world);
                 }
 
                 pixel_color = pixel_color / num_samples;

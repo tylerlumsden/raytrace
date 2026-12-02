@@ -5,7 +5,7 @@
 #include <iterator>
 
 #include "types.hpp"
-#include "geometry.hpp"
+#include "shape.hpp"
 #include "camera.hpp"
 
 float linear_to_gamma(float num) {
@@ -45,13 +45,16 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
 int main() {
     // Initialize camera and world
     const Camera camera = create_camera(Vec3f(0, 0, 0), 1.0, 16.0 / 9.0, 400);
-    std::vector<Sphere> objects;
-    objects.push_back(Sphere{{0, 0, 1}, 0.5});
-    objects.push_back(Sphere{{0, -100.5, 1}, 100});
+    World world;
+    world.shapes.push_back(Sphere{{0, 0, 1}, 0.5});
+    world.materials.push_back(Material{LambertianDiffuse{White}});
+
+    world.shapes.push_back(Sphere{{0, -100.5, 1}, 100});
+    world.materials.push_back(Material{LambertianDiffuse{White / 2}});
 
     // Build Image
     std::println("Building image");
-    Image image = camera.render(objects, 100);
+    Image image = camera.render(world, 100);
 
     // Write image
     std::println("Writing image to file with dimensions {}x{}", camera.image_width, camera.image_height);

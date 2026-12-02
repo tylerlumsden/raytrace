@@ -23,17 +23,25 @@ inline auto operator-(const Vec3<A>& a, const Vec3<B>& b) {
     return a + (-b);
 }
 
-// Scalar multiplication should be defined commutatively
 template<typename F, typename T>
+inline auto operator*(const Vec3<T>& a, const Vec3<F>& b) {
+    return Vec3{a.x * b.x, a.y * b.y, a.z * b.z};
+}
+
+template<typename T>
+concept Scalar = std::is_arithmetic_v<T>;
+
+// Scalar multiplication should be defined commutatively
+template<typename T, Scalar F>
 inline auto operator*(const Vec3<T>& vec, F scalar) {
     return Vec3{vec.x * scalar, vec.y * scalar, vec.z * scalar};
 }
-template<typename F, typename T>
+template<typename T, Scalar F>
 inline auto operator*(F scalar, const Vec3<T>& vec) {
     return vec * scalar;
 }
 
-template<typename F, typename T>
+template<typename T, Scalar F>
 inline auto operator/(const Vec3<T>& vec, F scalar) {
     return Vec3{vec.x / scalar, vec.y / scalar, vec.z / scalar};
 }
