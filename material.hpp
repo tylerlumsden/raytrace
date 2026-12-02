@@ -20,8 +20,18 @@ struct LambertianDiffuse {
     }
 };
 
+struct Metal {
+    Color albedo;
+
+    Scatter scatter(const Ray& ray, const HitRecord& hit_record) const {
+        Vec3f bounce_direction = ray.direction - (2 * dot(ray.direction, hit_record.normal) * hit_record.normal);
+        
+        return {Ray{hit_record.point, bounce_direction}, albedo};
+    }
+};
+
 struct Material {
-    std::variant<LambertianDiffuse> material_type;
+    std::variant<LambertianDiffuse, Metal> material_type;
 
     Scatter scatter(const Ray& hit_ray, const HitRecord& hit_record) const { 
         return std::visit([&](const auto& type) {

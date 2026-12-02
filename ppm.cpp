@@ -4,6 +4,7 @@
 #include <format>
 #include <iterator>
 
+#include "material.hpp"
 #include "types.hpp"
 #include "shape.hpp"
 #include "camera.hpp"
@@ -46,11 +47,22 @@ int main() {
     // Initialize camera and world
     const Camera camera = create_camera(Vec3f(0, 0, 0), 1.0, 16.0 / 9.0, 400);
     World world;
-    world.shapes.push_back(Sphere{{0, 0, 1}, 0.5});
-    world.materials.push_back(Material{LambertianDiffuse{White}});
-
+    
+    // Ground
     world.shapes.push_back(Sphere{{0, -100.5, 1}, 100});
-    world.materials.push_back(Material{LambertianDiffuse{White / 2}});
+    world.materials.push_back(Material{LambertianDiffuse{{0.8, 0.8, 0}}});
+
+    // Center
+    world.shapes.push_back(Sphere{{0, 0, 1.2}, 0.5});
+    world.materials.push_back(Material{LambertianDiffuse{{0.1, 0.2, 0.5}}});
+
+    // Right
+    world.shapes.push_back(Sphere{{1.0, 0, 1.0}, 0.5});
+    world.materials.push_back(Material{Metal{{0.8, 0.6, 0.2}}});
+
+    // Left
+    world.shapes.push_back(Sphere{{-1.0, 0, 1.0}, 0.5});
+    world.materials.push_back(Material{Metal{{0.8, 0.8, 0.8}}});
 
     // Build Image
     std::println("Building image");

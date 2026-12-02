@@ -11,6 +11,9 @@ using Image = std::vector<Color>;
 
 constexpr Color White = Color{1, 1, 1};
 constexpr Color Black = Color{0, 0 ,0};
+constexpr Color Red = Color{1, 0, 0};
+constexpr Color Green = Color{0, 1, 0};
+constexpr Color Blue = Color{0, 0, 1};
 
 inline float random_float(float min, float max) {
     static std::random_device dev;
