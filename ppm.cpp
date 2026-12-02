@@ -58,11 +58,11 @@ int main() {
 
     // Right
     world.shapes.push_back(Sphere{{1.0, 0, 1.0}, 0.5});
-    world.materials.push_back(Material{Metal{{0.8, 0.6, 0.2}}});
+    world.materials.push_back(Material{Metal{{0.8, 0.6, 0.2}, 1.0}});
 
     // Left
     world.shapes.push_back(Sphere{{-1.0, 0, 1.0}, 0.5});
-    world.materials.push_back(Material{Metal{{0.8, 0.8, 0.8}}});
+    world.materials.push_back(Material{Metal{{0.8, 0.8, 0.8}, 0.3}});
 
     // Build Image
     std::println("Building image");
