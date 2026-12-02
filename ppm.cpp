@@ -10,7 +10,7 @@
 #include "camera.hpp"
 
 float linear_to_gamma(float num) {
-    return num / std::sqrt(num);
+    return std::sqrt(num);
 }
 
 Color gamma_corrected(Color linear_color) {
