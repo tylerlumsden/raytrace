@@ -43,7 +43,7 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
 }
 
 int main() {
-    Image image = render_three_spheres();
+    Image image = render_final_scene();
     // Write image
     std::println("Writing image to file with dimensions {}x{}", image.width, image.height);
     write_as_ppm(image, image.width, image.height);
