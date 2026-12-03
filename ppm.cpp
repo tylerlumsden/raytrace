@@ -62,7 +62,7 @@ int main() {
 
     // Left
     world.shapes.push_back(Sphere{{-1.0, 0, 1.0}, 0.5});
-    world.materials.push_back(Material{Metal{{0.8, 0.8, 0.8}, 0.3}});
+    world.materials.push_back(Material{Dielectric{1.5f}});
 
     // Build Image
     std::println("Building image");

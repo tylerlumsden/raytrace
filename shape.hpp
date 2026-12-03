@@ -19,15 +19,24 @@ struct Sphere {
             return std::nullopt;
         }
 
-        float t = (-b - std::sqrt(discriminant)) / (2.0f * a);
-        if(t < 0) {
-            return std::nullopt;
+        // Try both roots
+        constexpr float error = 0.001;
+
+        float sqrt_d = std::sqrt(discriminant);
+        float t = (-b - sqrt_d) / (2.0f * a);
+        if(t < 0 + error) {
+            t = (-b + sqrt_d) / (2.0f * a);
+            if (t < 0 + error) {
+                return std::nullopt;
+            }
         }
 
         HitRecord hit;
         hit.point = ray.position(t);
-        hit.normal = unit(hit.point - this->center);
-        hit.from_outside = dot(ray.direction, hit.normal) < 0;
+        
+        Vec3f outward_normal = unit(hit.point - this->center);
+        hit.from_outside = dot(ray.direction, outward_normal) < 0;
+        hit.normal = hit.from_outside ? outward_normal : -outward_normal;
         return hit;
     }
 };
