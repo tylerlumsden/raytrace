@@ -21,12 +21,15 @@ struct LambertianDiffuse {
     }
 };
 
+inline Vec3f reflect(const Vec3f& vec, const Vec3f& normal) {
+    return vec - (2 * dot(vec, normal) * normal);
+}
 struct Metal {
     Color albedo;
     float fuzz;
 
     Scatter scatter(const Ray& ray, const HitRecord& hit_record) const {
-        Vec3f bounce_direction = ray.direction - (2 * dot(ray.direction, hit_record.normal) * hit_record.normal);
+        Vec3f bounce_direction = reflect(ray.direction, hit_record.normal);
         bounce_direction = unit(bounce_direction) + fuzz * random_unit_vector();
         
         return {Ray{hit_record.point, bounce_direction}, albedo};
@@ -35,6 +38,12 @@ struct Metal {
 
 inline Vec3f refract(const Vec3f& vec, const Vec3f& normal, float refraction_ratio) {
     float cos_theta = std::fmin(dot(-vec, normal), 1.0);
+    float sin_theta = std::sqrt(1.0 - cos_theta*cos_theta);
+
+    if(refraction_ratio * sin_theta > 1.0) {
+        return reflect(vec, normal);
+    }
+
     Vec3f orthogonal_direction = refraction_ratio * (vec + cos_theta * normal);
     Vec3f parallel_direction = -normal * std::sqrt(std::abs(1.0f - dot(orthogonal_direction, orthogonal_direction)));
     return orthogonal_direction + parallel_direction;

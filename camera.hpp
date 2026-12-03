@@ -19,7 +19,7 @@ Color sky_color(const Ray& ray) {
 }
 
 Color ray_color(const Ray& ray, const World& world, int depth = 0) {
-    constexpr int reflect_depth = 5;
+    constexpr int reflect_depth = 50;
     if(depth >= reflect_depth) {
         return Color{0, 0, 0};
     }
