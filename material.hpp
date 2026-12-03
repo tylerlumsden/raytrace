@@ -11,6 +11,32 @@ struct Scatter {
     Color attenuation;
 };
 
+namespace {
+    Vec3f reflect(const Vec3f& vec, const Vec3f& normal) {
+        return vec - (2 * dot(vec, normal) * normal);
+    }
+
+    float reflectance(float cos, float refraction_index) {
+        float r_0 = (1 - refraction_index) / (1 + refraction_index);
+        r_0 = r_0 * r_0;
+
+        return r_0 + (1 - r_0) * std::pow((1 - cos), 5);
+    }
+
+    Vec3f refract(const Vec3f& vec, const Vec3f& normal, float refraction_ratio) {
+        float cos_theta = std::fmin(dot(-vec, normal), 1.0);
+        float sin_theta = std::sqrt(1.0 - cos_theta*cos_theta);
+
+        if(refraction_ratio * sin_theta > 1.0 || reflectance(cos_theta, refraction_ratio) > random_float(0, 1)) {
+            return reflect(vec, normal);
+        }
+
+        Vec3f orthogonal_direction = refraction_ratio * (vec + cos_theta * normal);
+        Vec3f parallel_direction = -normal * std::sqrt(std::abs(1.0f - dot(orthogonal_direction, orthogonal_direction)));
+        return orthogonal_direction + parallel_direction;
+    }
+}
+
 struct LambertianDiffuse {
     Color albedo;
 
@@ -21,9 +47,6 @@ struct LambertianDiffuse {
     }
 };
 
-inline Vec3f reflect(const Vec3f& vec, const Vec3f& normal) {
-    return vec - (2 * dot(vec, normal) * normal);
-}
 struct Metal {
     Color albedo;
     float fuzz;
@@ -36,18 +59,6 @@ struct Metal {
     }
 };
 
-inline Vec3f refract(const Vec3f& vec, const Vec3f& normal, float refraction_ratio) {
-    float cos_theta = std::fmin(dot(-vec, normal), 1.0);
-    float sin_theta = std::sqrt(1.0 - cos_theta*cos_theta);
-
-    if(refraction_ratio * sin_theta > 1.0) {
-        return reflect(vec, normal);
-    }
-
-    Vec3f orthogonal_direction = refraction_ratio * (vec + cos_theta * normal);
-    Vec3f parallel_direction = -normal * std::sqrt(std::abs(1.0f - dot(orthogonal_direction, orthogonal_direction)));
-    return orthogonal_direction + parallel_direction;
-}
 struct Dielectric {
     float refraction_index;
 
