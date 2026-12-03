@@ -60,3 +60,12 @@ template<typename T>
 inline Vec3<T> unit(const Vec3<T>& vec) {
     return vec / magnitude(vec);
 }
+
+template<typename A, typename B>
+inline auto cross(const Vec3<A>& a, const Vec3<B>& b) {
+    return Vec3{
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+    };
+}

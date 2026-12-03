@@ -45,7 +45,7 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
 int main() {
     // Initialize camera and world
     
-    const Camera camera = create_camera(Vec3f(0, 0, 0), 90, 1.0, 16.0 / 9.0, 400);
+    const Camera camera = create_camera(16.0 / 9.0, 400);
 
     // Build Image
     std::println("Building image");
