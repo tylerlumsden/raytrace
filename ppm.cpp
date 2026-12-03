@@ -47,6 +47,10 @@ int main() {
     CameraConfig cfg;
     cfg.look.origin = Vec3f{-2, 2, -1};
     cfg.look.direction = Vec3f{0, 0, 1};
+    cfg.vertical_fov = 20;
+    cfg.image_width = 400;
+    cfg.defocus_angle = 10.0;
+    cfg.focus_dist = 3.4;
     Camera camera = create_camera(cfg);
 
     // Build Image

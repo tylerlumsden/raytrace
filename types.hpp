@@ -37,3 +37,11 @@ inline Vec3f random_unit_vector() {
     }
     return unit(vec);
 }
+
+inline Vec3f random_in_unit_disk() {
+    Vec3f point = Vec3f(random_float(-1, 1), random_float(-1, 1), 0);
+    while(dot(point, point) >= 1) {
+        point = Vec3f(random_float(-1, 1), random_float(-1, 1), 0);
+    }
+    return point;
+}

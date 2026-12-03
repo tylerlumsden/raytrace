@@ -37,9 +37,10 @@ Color ray_color(const Ray& ray, const World& world, int depth = 0) {
 struct CameraConfig {
     Ray look = {{0, 0,0 }, {0, 0, 1}};
     Vec3f view_up = Vec3f{0, 1, 0};
-    float focal_length = 1;
     float vertical_fov = 90;
     float aspect_ratio = 16.0 / 9.0;
+    float defocus_angle = 0;
+    float focus_dist = 10;
     int image_width = 400;
 };
 
@@ -48,6 +49,8 @@ struct Camera {
     Vec3f pixel_delta_v;
     Vec3f pixel_upper_left;
     Vec3f u, v, w;
+    Vec3f defocus_disk_u;
+    Vec3f defocus_disk_v;
     int image_height;
     int image_width;
 
@@ -59,7 +62,12 @@ struct Camera {
             for(int i = 0; i < image_width; ++i) {
                 // We always take one sample from the center
                 Vec3f pixel_center = pixel_upper_left + pixel_delta_u * i + pixel_delta_v * j;
-                Ray ray{this->look.origin, pixel_center - this->look.origin};
+
+                // Sample the defocus disk
+                Vec3f point = random_in_unit_disk();
+                Vec3f center = this->look.origin + (point.x * defocus_disk_u) + (point.y * defocus_disk_v);
+
+                Ray ray{center, pixel_center - center};
                 Color pixel_color = ray_color(ray, world);
                 
                 // We take num_samples - 1 many samples from a random offset to the center of the pixel
@@ -68,7 +76,9 @@ struct Camera {
                     Vec3f offset_v = (pixel_delta_v / 2) * random_float(-1.0f, 1.0f);
 
                     Vec3f pixel_sample = pixel_center + offset_u + offset_v;
-                    pixel_color = pixel_color + ray_color(Ray{this->look.origin, pixel_sample - this->look.origin}, world);
+                    point = random_in_unit_disk();
+                    center = this->look.origin + (point.x * defocus_disk_u) + (point.y * defocus_disk_v);
+                    pixel_color = pixel_color + ray_color(Ray{center, pixel_sample - center}, world);
                 }
 
                 pixel_color = pixel_color / num_samples;
@@ -91,7 +101,7 @@ inline Camera create_camera(CameraConfig cfg) {
     // Camera
     float theta = cfg.vertical_fov * std::numbers::pi / 180;
     float h = std::tan(theta / 2);
-    float viewport_height = 2 * h * cfg.focal_length;
+    float viewport_height = 2 * h * cfg.focus_dist;
     float viewport_width = viewport_height * (static_cast<float>(cfg.image_width) / camera.image_height);
 
     // Calculate the basis vectors for the viewport
@@ -108,8 +118,12 @@ inline Camera create_camera(CameraConfig cfg) {
     camera.pixel_delta_v = viewport_v / camera.image_height;
 
     // Calculate the location of the top-left pixel
-    Vec3f viewport_upper_left = (camera.look.origin - cfg.focal_length * camera.w) + (-viewport_u / 2) + (-viewport_v / 2);
+    Vec3f viewport_upper_left = (camera.look.origin - cfg.focus_dist * camera.w) + (-viewport_u / 2) + (-viewport_v / 2);
     camera.pixel_upper_left = viewport_upper_left + (camera.pixel_delta_u + camera.pixel_delta_v) / 2;
-    
+
+    float defocus_radius = cfg.focus_dist * std::tan((cfg.defocus_angle * std::numbers::pi / 180) / 2);
+    camera.defocus_disk_u = camera.u * defocus_radius;
+    camera.defocus_disk_v = camera.v * defocus_radius;
+
     return camera;
 }
