@@ -2,6 +2,9 @@
 
 #include "camera.hpp"
 
+#include <print>
+
+
 inline World three_spheres() {
     World world;
     
@@ -26,6 +29,22 @@ inline World three_spheres() {
     world.materials.push_back(Material{Dielectric{1.00 / 1.50}});
 
     return world;
+}
+
+inline Image render_three_spheres() {
+    // Initialize camera and world
+    CameraConfig cfg;
+    cfg.look.origin = Vec3f{-2, 2, -1};
+    cfg.look.direction = Vec3f{0, 0, 1};
+    cfg.vertical_fov = 20;
+    cfg.image_width = 400;
+    cfg.defocus_angle = 10.0;
+    cfg.focus_dist = 3.4;
+    Camera camera = create_camera(cfg);
+
+    // Build Image
+    std::println("Building image");
+    return camera.render(three_spheres(), 100);
 }
 
 inline World fov_test() {

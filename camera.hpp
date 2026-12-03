@@ -57,7 +57,7 @@ struct Camera {
     Ray look;
 
     Image render(const World& world, int num_samples = 1) const {
-        Image image(image_width * image_height);
+        Image image(image_width, image_height);
         for(int j = 0; j < image_height; ++j) {
             for(int i = 0; i < image_width; ++i) {
                 // We always take one sample from the center

@@ -7,7 +7,21 @@
 
 using Vec3f = Vec3<float>;
 using Color = Vec3<float>;
-using Image = std::vector<Color>;
+struct Image {
+    std::vector<Color> data;
+    int width;
+    int height;
+
+    Image(int width, int height) : data(width * height), width(width), height(height) {}
+
+    Color& operator[](size_t index) {
+        return data[index];
+    }
+
+    const Color& operator[](size_t index) const {
+        return data[index];
+    }
+};
 
 constexpr Color White = Color{1, 1, 1};
 constexpr Color Black = Color{0, 0 ,0};
