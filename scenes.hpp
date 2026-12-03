@@ -27,3 +27,21 @@ inline World three_spheres() {
 
     return world;
 }
+
+inline World fov_test() {
+    World world;
+
+    float R = std::cos(std::numbers::pi / 4);
+
+    Sphere left_sphere{{-R, 0, 1}, R};
+    world.shapes.push_back(left_sphere);
+    Material material_left = Material(LambertianDiffuse{Color{0, 0, 1}});
+    world.materials.push_back(material_left);
+
+    Sphere right_sphere{{R, 0, 1}, R};
+    world.shapes.push_back(right_sphere);
+    Material material_right = Material(LambertianDiffuse{Color{1, 0, 0}});
+    world.materials.push_back(material_right);
+
+    return world;
+}

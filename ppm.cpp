@@ -49,7 +49,7 @@ int main() {
 
     // Build Image
     std::println("Building image");
-    Image image = camera.render(three_spheres(), 100);
+    Image image = camera.render(fov_test(), 100);
 
     // Write image
     std::println("Writing image to file with dimensions {}x{}", camera.image_width, camera.image_height);
