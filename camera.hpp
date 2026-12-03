@@ -34,6 +34,15 @@ Color ray_color(const Ray& ray, const World& world, int depth = 0) {
 }
 } // Anonymous namespace
 
+struct CameraConfig {
+    Ray look = {{0, 0,0 }, {0, 0, 1}};
+    Vec3f view_up = Vec3f{0, 1, 0};
+    float focal_length = 1;
+    float vertical_fov = 90;
+    float aspect_ratio = 16.0 / 9.0;
+    int image_width = 400;
+};
+
 struct Camera {
     Vec3f pixel_delta_u;
     Vec3f pixel_delta_v;
@@ -42,10 +51,7 @@ struct Camera {
     int image_height;
     int image_width;
 
-    Ray look = {{0, 0,0 }, {0, 0, 1}};
-    Vec3f view_up = Vec3f{0, 1, 0};
-    float focal_length = 1;
-    float vertical_fov = 90;
+    Ray look;
 
     Image render(const World& world, int num_samples = 1) const {
         Image image(image_width * image_height);
@@ -74,36 +80,35 @@ struct Camera {
     }
 };
 
-inline Camera create_camera(float aspect_ratio, int image_width) {
+inline Camera create_camera(CameraConfig cfg) {
     Camera camera;
 
-    camera.image_width = image_width;
-    camera.image_height = std::max(1.0f, std::round(image_width / aspect_ratio));
+    camera.look = cfg.look;
+
+    camera.image_width = cfg.image_width;
+    camera.image_height = std::max(1.0f, std::round(cfg.image_width / cfg.aspect_ratio));
 
     // Camera
-    float theta = camera.vertical_fov * std::numbers::pi  / 180;
+    float theta = cfg.vertical_fov * std::numbers::pi / 180;
     float h = std::tan(theta / 2);
-    float viewport_height = 2 * h * camera.focal_length;
-    float viewport_width = viewport_height * (static_cast<float>(image_width) / camera.image_height);
+    float viewport_height = 2 * h * cfg.focal_length;
+    float viewport_width = viewport_height * (static_cast<float>(cfg.image_width) / camera.image_height);
 
     // Calculate the basis vectors for the viewport
     camera.w = unit(camera.look.origin - camera.look.direction);
-    camera.u = unit(cross(camera.view_up, camera.w));
+    camera.u = unit(cross(cfg.view_up, camera.w));
     camera.v = cross(camera.w, camera.u);
 
     // Calculate vectors composing viewport plane
-    Vec3f viewport_u = viewport_width * camera.u;
+    Vec3f viewport_u = viewport_width * -camera.u;
     Vec3f viewport_v = viewport_height * -camera.v;
 
     // Calculate pixel-size viewport vectors
-    camera.pixel_delta_u = viewport_u / image_width;
+    camera.pixel_delta_u = viewport_u / cfg.image_width;
     camera.pixel_delta_v = viewport_v / camera.image_height;
 
     // Calculate the location of the top-left pixel
-
-    // Note: I make the focal vector positive here for no reason other than 
-    // I feel like having the camera face the positive z axis.
-    Vec3f viewport_upper_left = (camera.look.origin - camera.focal_length * camera.w) + (-viewport_u / 2) + (-viewport_v / 2);
+    Vec3f viewport_upper_left = (camera.look.origin - cfg.focal_length * camera.w) + (-viewport_u / 2) + (-viewport_v / 2);
     camera.pixel_upper_left = viewport_upper_left + (camera.pixel_delta_u + camera.pixel_delta_v) / 2;
     
     return camera;

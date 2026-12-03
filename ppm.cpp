@@ -44,12 +44,14 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
 
 int main() {
     // Initialize camera and world
-    
-    const Camera camera = create_camera(16.0 / 9.0, 400);
+    CameraConfig cfg;
+    cfg.look.origin = Vec3f{-2, 2, -1};
+    cfg.look.direction = Vec3f{0, 0, 1};
+    Camera camera = create_camera(cfg);
 
     // Build Image
     std::println("Building image");
-    Image image = camera.render(fov_test(), 100);
+    Image image = camera.render(three_spheres(), 100);
 
     // Write image
     std::println("Writing image to file with dimensions {}x{}", camera.image_width, camera.image_height);
