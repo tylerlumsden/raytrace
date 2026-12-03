@@ -4,10 +4,9 @@
 #include <format>
 #include <iterator>
 
-#include "material.hpp"
 #include "types.hpp"
-#include "shape.hpp"
 #include "camera.hpp"
+#include "scenes.hpp"
 
 float linear_to_gamma(float num) {
     return std::sqrt(num);
@@ -45,32 +44,12 @@ void write_as_ppm(const Image& image, int dimension_x, int dimension_y, std::fil
 
 int main() {
     // Initialize camera and world
-    const Camera camera = create_camera(Vec3f(0, 0, 0), 1.0, 16.0 / 9.0, 400);
-    World world;
     
-    // Ground
-    world.shapes.push_back(Sphere{{0, -100.5, 1}, 100});
-    world.materials.push_back(Material{LambertianDiffuse{{0.8, 0.8, 0}}});
-
-    // Center
-    world.shapes.push_back(Sphere{{0, 0, 1.2}, 0.5});
-    world.materials.push_back(Material{LambertianDiffuse{{0.1, 0.2, 0.5}}});
-
-    // Right
-    world.shapes.push_back(Sphere{{1.0, 0, 1.0}, 0.5});
-    world.materials.push_back(Material{Metal{{0.8, 0.6, 0.2}, 1.0}});
-
-    // Left
-    world.shapes.push_back(Sphere{{-1.0, 0, 1.0}, 0.5});
-    world.materials.push_back(Material{Dielectric{1.50}});
-
-    // Left bubble
-    world.shapes.push_back(Sphere{{-1.0, 0, 1.0}, 0.4});
-    world.materials.push_back(Material{Dielectric{1.00 / 1.50}});
+    const Camera camera = create_camera(Vec3f(0, 0, 0), 90, 1.0, 16.0 / 9.0, 400);
 
     // Build Image
     std::println("Building image");
-    Image image = camera.render(world, 100);
+    Image image = camera.render(three_spheres(), 100);
 
     // Write image
     std::println("Writing image to file with dimensions {}x{}", camera.image_width, camera.image_height);

@@ -42,6 +42,7 @@ struct Camera {
     int image_height;
     int image_width;
     float focal_length;
+    float vertical_fov;
 
     Image render(const World& world, int num_samples = 1) const {
         Image image(image_width * image_height);
@@ -70,7 +71,7 @@ struct Camera {
     }
 };
 
-inline Camera create_camera(Vec3f center, float focal_length, float aspect_ratio, int image_width) {
+inline Camera create_camera(Vec3f center, float vertical_fov, float focal_length, float aspect_ratio, int image_width) {
     Camera camera;
 
     camera.image_width = image_width;
@@ -79,7 +80,9 @@ inline Camera create_camera(Vec3f center, float focal_length, float aspect_ratio
     // Camera
     camera.center = center;
     camera.focal_length = focal_length;
-    float viewport_height = 2.0;
+    float theta = vertical_fov * std::numbers::pi  / 180;
+    float h = std::tan(theta / 2);
+    float viewport_height = 2 * h * focal_length;
     float viewport_width = viewport_height * (static_cast<float>(image_width) / camera.image_height);
 
     // Calculate vectors composing viewport plane
