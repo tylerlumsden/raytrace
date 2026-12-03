@@ -62,7 +62,11 @@ int main() {
 
     // Left
     world.shapes.push_back(Sphere{{-1.0, 0, 1.0}, 0.5});
-    world.materials.push_back(Material{Dielectric{1.0 / 1.33}});
+    world.materials.push_back(Material{Dielectric{1.50}});
+
+    // Left bubble
+    world.shapes.push_back(Sphere{{-1.0, 0, 1.0}, 0.4});
+    world.materials.push_back(Material{Dielectric{1.00 / 1.50}});
 
     // Build Image
     std::println("Building image");
